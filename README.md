@@ -7,8 +7,7 @@ is [mini-vllm](https://github.com/msm31306/mini-vllm), the vector database is
 keyword index, fusion, prompt and web page are in this repo. The models
 (Qwen2.5 and bge-small) and PyTorch are not mine.
 
-<!-- CI badge goes here once the repo is on GitHub:
-[![tests](https://github.com/msm31306/mini-rag/actions/workflows/tests.yml/badge.svg)](https://github.com/msm31306/mini-rag/actions/workflows/tests.yml) -->
+[![tests](https://github.com/msm31306/mini-rag/actions/workflows/tests.yml/badge.svg)](https://github.com/msm31306/mini-rag/actions/workflows/tests.yml)
 
 **What is in it:** hybrid search (BM25 keywords plus bge-small vectors in
 mini-vectordb, merged with reciprocal rank fusion), a similarity gate that
