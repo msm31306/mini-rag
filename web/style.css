@@ -1,0 +1,183 @@
+/* Plain on purpose: borrowed from the look of the classic docs.python.org
+   pages (white page, #0072aa links, green-tinted code blocks), so an answer
+   and the docs it quotes feel like the same place. */
+
+:root {
+  --text: #222;
+  --muted: #555;
+  --link: #0072aa;
+  --visited: #6363bb;
+  --rule: #ccc;
+  --bar: #f2f2f2;
+  --code-bg: #eeffcc;
+  --code-border: #ac9;
+  --inline-code: #ecf0f3;
+  --error: #a3271f;
+  --mono: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 100%; }
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: #fff;
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+a { color: var(--link); }
+a:visited { color: var(--visited); }
+
+.related {
+  background: var(--bar);
+  border-bottom: 1px solid var(--rule);
+  padding: 6px 24px;
+  font-size: 14px;
+}
+.related .meta {
+  float: right;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 21px;
+}
+
+main, footer {
+  max-width: 50rem;
+  padding: 0 24px;
+}
+
+h1 {
+  font-size: 26px;
+  font-weight: normal;
+  margin: 28px 0 14px;
+}
+h2 {
+  font-size: 18px;
+  font-weight: normal;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 2px;
+  margin: 28px 0 8px;
+}
+
+.hidden {
+  position: absolute;
+  left: -9999px;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid #999;
+  border-radius: 0;
+  resize: vertical;
+}
+textarea:focus {
+  outline: 2px solid var(--link);
+  outline-offset: -1px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+button, select {
+  font: inherit;
+  font-size: 14px;
+}
+button {
+  padding: 2px 14px;
+  border: 1px solid #888;
+  border-radius: 2px;
+  background: #f4f4f4;
+  color: var(--text);
+  cursor: pointer;
+}
+button:hover { background: #e8e8e8; }
+button:disabled { color: #888; cursor: default; }
+.keys {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+#intro { margin-top: 22px; }
+#intro ul { padding-left: 22px; }
+#intro li { margin: 2px 0; }
+
+.asked {
+  margin: 26px 0 6px;
+  font-weight: bold;
+}
+
+.answer p { margin: 0 0 10px; }
+.answer pre, .sources pre {
+  background: var(--code-bg);
+  border: 1px solid var(--code-border);
+  padding: 6px 10px;
+  overflow-x: auto;
+  font: 13.5px/1.45 var(--mono);
+}
+code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+  background: var(--inline-code);
+  padding: 0 2px;
+  overflow-wrap: anywhere;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+a.cite {
+  text-decoration: none;
+  font-size: 0.85em;
+  vertical-align: 1px;
+}
+a.cite:hover { text-decoration: underline; }
+.refusal { color: var(--muted); font-style: italic; }
+
+.status {
+  font: 12px/1.4 var(--mono);
+  color: var(--muted);
+  margin: 10px 0 0;
+}
+.status.error {
+  color: var(--error);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.sources { padding-left: 24px; }
+.sources li { margin-bottom: 10px; }
+.sources li:target { background: #ffffd8; }
+.sources .where {
+  font: 12px var(--mono);
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.sources details { font-size: 14px; }
+.sources summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.sources details pre { white-space: pre-wrap; }
+
+footer {
+  margin: 48px 0 24px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .related, main, footer { padding-left: 12px; padding-right: 12px; }
+  .related .meta { display: none; }
+  .keys { display: none; }
+  h1 { font-size: 22px; }
+}

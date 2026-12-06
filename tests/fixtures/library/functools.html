@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>functools — Higher-order functions and operations on callable objects — Python 3.13 documentation</title>
+<script>var x = 1;</script><style>body{}</style></head>
+<body>
+<div class="related" role="navigation"><ul><li><a href="../index.html">3.13 Documentation</a></li></ul></div>
+<div class="document">
+<div class="documentwrapper"><div class="bodywrapper"><div class="body" role="main">
+<section id="module-functools">
+<span id="functools-higher-order-functions-and-operations-on-callable-objects"></span><h1><code class="xref py py-mod docutils literal notranslate"><span class="pre">functools</span></code> — Higher-order functions and operations on callable objects<a class="headerlink" href="#module-functools" title="Link to this heading">¶</a></h1>
+<p><strong>Source code:</strong> <a class="extlink-source reference external" href="https://github.com/python/cpython/tree/3.13/Lib/functools.py">Lib/functools.py</a></p>
+<hr class="docutils" />
+<p>The <code class="xref py py-mod docutils literal notranslate"><span class="pre">functools</span></code> module is for higher-order functions: functions that act on
+or return other functions.</p>
+<p>The <code class="xref py py-mod docutils literal notranslate"><span class="pre">functools</span></code> module defines the following functions:</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="functools.cache">
+<em class="property"><span class="k"><span class="pre">@</span></span></em><span class="sig-prename descclassname"><span class="pre">functools.</span></span><span class="sig-name descname"><span class="pre">cache</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user_function</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#functools.cache" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Simple lightweight unbounded function cache.  Sometimes called
+<a class="reference external" href="https://en.wikipedia.org/wiki/Memoization">“memoize”</a>.</p>
+<p>Returns the same as <code class="docutils literal notranslate"><span class="pre">lru_cache(maxsize=None)</span></code>, creating a thin
+wrapper around a dictionary lookup for the function arguments.</p>
+<p>For example:</p>
+<div class="highlight-python3 notranslate"><div class="highlight"><pre><span></span><span class="nd">@cache</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">factorial</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">n</span> <span class="o">*</span> <span class="n">factorial</span><span class="p">(</span><span class="n">n</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">n</span> <span class="k">else</span> <span class="mi">1</span>
+</pre></div>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 3.9.</span></p>
+</div>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="functools.partialmethod">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">functools.</span></span><span class="sig-name descname"><span class="pre">partialmethod</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">func</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#functools.partialmethod" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Return a new <code class="xref py py-class docutils literal notranslate"><span class="pre">partialmethod</span></code> descriptor which behaves
+like <code class="xref py py-class docutils literal notranslate"><span class="pre">partial</span></code> except that it is designed to be used as a method
+definition rather than being directly callable.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="functools.partialmethod.describe">
+<span class="sig-name descname"><span class="pre">describe</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#functools.partialmethod.describe" title="Link to this definition">¶</a><br /></dt>
+<dd><p>Nested method text that must not be duplicated in the class chunk.</p>
+</dd></dl>
+</dd></dl>
+
+<section id="partial-objects">
+<span id="id1"></span><h2><code class="xref py py-class docutils literal notranslate"><span class="pre">partial</span></code> Objects<a class="headerlink" href="#partial-objects" title="Link to this heading">¶</a></h2>
+<p><code class="xref py py-class docutils literal notranslate"><span class="pre">partial</span></code> objects are callable objects created by <code class="xref py py-func docutils literal notranslate"><span class="pre">partial()</span></code>. They
+have three read-only attributes:</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="functools.partial.func">
+<span class="sig-prename descclassname"><span class="pre">partial.</span></span><span class="sig-name descname"><span class="pre">func</span></span><a class="headerlink" href="#functools.partial.func" title="Link to this definition">¶</a><br /></dt>
+<dt class="sig sig-object py">
+<span class="sig-prename descclassname"><span class="pre">partial.</span></span><span class="sig-name descname"><span class="pre">function</span></span><br /></dt>
+<dd><p>A callable object or function.  Calls to the <code class="xref py py-class docutils literal notranslate"><span class="pre">partial</span></code> object will be
+forwarded to <code class="xref py py-attr docutils literal notranslate"><span class="pre">func</span></code> with new arguments and keywords.</p>
+</dd></dl>
+</section>
+</section>
+</div></div></div></div>
+<div class="footer">© Copyright 2001 Python Software Foundation.</div>
+</body>
+</html>

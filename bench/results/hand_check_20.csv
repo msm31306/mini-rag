@@ -1,0 +1,21 @@
+id,type,auto_correct,hand_verdict,note
+q003,api,False,wrong,answer is only citation markers and a signature; no sentence
+q006,api,True,right,
+q008,howto,False,wrong,model refused although time.time was in the sources
+q023,api,False,wrong,answer is only citation markers and a signature; no sentence
+q026,api,True,arguable,describes what each source says instead of answering; the beginning-vs-anywhere difference is only mentioned via source [3]
+q029,api,True,right,
+q030,api,True,right,
+q033,api,True,right,
+q036,api,True,right,
+q043,concept,False,wrong,model refused although the comparisons section was in the sources
+q050,concept,False,right,correct definition; the regex wanted "for clause" and the answer says "for or if clauses"
+q056,concept,True,right,
+q059,concept,True,right,calls __slots__ a special method (it is a class variable); the rest is correct
+q060,concept,True,right,names __iter__ and __next__ but not StopIteration
+q069,concept,True,right,
+q070,concept,False,wrong,does not mention delegation to a subiterator; describes yield from incorrectly
+q073,howto,True,right,
+q075,howto,False,wrong,refused by the similarity gate (best similarity 0.704)
+q078,howto,True,right,
+q080,howto,True,right,

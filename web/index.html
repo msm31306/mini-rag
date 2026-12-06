@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mini-rag: ask the Python 3.13 docs</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="related">
+  <a href="/">mini-rag</a> &raquo; Python 3.13 docs
+  <span class="meta" id="meta"></span>
+</div>
+
+<main>
+  <h1>Ask the Python docs</h1>
+
+  <form id="ask" autocomplete="off">
+    <label for="q" class="hidden">Question</label>
+    <textarea id="q" name="q" rows="2" maxlength="1000"
+      placeholder="e.g. how do I sort a list of dicts by one key?"></textarea>
+    <div class="controls">
+      <button type="submit" id="go">Ask</button>
+      <button type="button" id="stop" hidden>Stop</button>
+      <label>in
+        <select id="area">
+          <option value="">all sections</option>
+          <option value="library">library reference</option>
+          <option value="tutorial">tutorial</option>
+          <option value="reference">language reference</option>
+          <option value="howto">HOWTOs</option>
+          <option value="faq">FAQ</option>
+          <option value="glossary">glossary</option>
+        </select>
+      </label>
+      <span class="keys">Enter to ask, Shift+Enter for a new line, Esc to stop, / to jump here</span>
+    </div>
+  </form>
+
+  <div id="intro">
+    <p>
+      Answers come from a small model (Qwen2.5, 1.5B parameters) running on
+      <a href="https://github.com/msm31306/mini-vllm">mini-vllm</a>. It only gets the five doc sections
+      that <a href="https://github.com/msm31306/mini-vectordb">mini-vectordb</a> and a keyword index
+      found for your question, and it cites them by number. It's a small model, so read the sources
+      before trusting the answer.
+    </p>
+    <p>Questions that work well:</p>
+    <ul id="examples">
+      <li><a href="?q=what+does+functools.cache+do+differently+from+lru_cache%3F">what does functools.cache do differently from lru_cache?</a></li>
+      <li><a href="?q=how+do+I+sort+a+list+of+dicts+by+one+key%3F">how do I sort a list of dicts by one key?</a></li>
+      <li><a href="?q=what+is+the+difference+between+is+and+%3D%3D%3F">what is the difference between <code>is</code> and <code>==</code>?</a></li>
+      <li><a href="?q=when+does+a+finally+clause+run%3F">when does a <code>finally</code> clause run?</a></li>
+      <li><a href="?q=how+can+I+run+blocking+code+from+asyncio+without+freezing+the+event+loop%3F">how can I run blocking code from asyncio without freezing the event loop?</a></li>
+    </ul>
+  </div>
+
+  <section id="result" hidden>
+    <p class="asked" id="asked"></p>
+    <div id="answer" class="answer"></div>
+    <p class="status" id="status" role="status"></p>
+    <h2 id="sources-h" hidden>Sources</h2>
+    <ol id="sources" class="sources"></ol>
+  </section>
+</main>
+
+<footer>
+  Built on <a href="https://github.com/msm31306/mini-vllm">mini-vllm</a> and
+  <a href="https://github.com/msm31306/mini-vectordb">mini-vectordb</a>.
+  Docs text &copy; Python Software Foundation.
+  <a href="https://github.com/msm31306/mini-rag">Source</a>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

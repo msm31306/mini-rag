@@ -1,0 +1,24 @@
+{
+  "docs_version": "3.13.18",
+  "docs_sha256": "1da6e9ea751a36039cd0b5e33696b1ba12ff99af3da799ee1bb41055ed5276fa",
+  "embed_model": "BAAI/bge-small-en-v1.5",
+  "llm_tokenizer": "Qwen/Qwen2.5-1.5B-Instruct",
+  "chunks": 14015,
+  "split_entries": 2022,
+  "by_area": {
+    "faq": 232,
+    "glossary": 160,
+    "howto": 729,
+    "library": 12163,
+    "reference": 473,
+    "tutorial": 258
+  },
+  "llm_tokens_p50": 90,
+  "llm_tokens_p95": 339,
+  "llm_tokens_max": 350,
+  "bge_tokens_max": 512,
+  "seconds_chunk": 44.9,
+  "seconds_embed": 165.0,
+  "seconds_index": 4.9,
+  "embed_device": "mps"
+}

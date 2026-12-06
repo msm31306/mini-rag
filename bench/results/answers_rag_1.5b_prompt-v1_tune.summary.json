@@ -1,0 +1,13 @@
+{
+  "config": "rag_1.5b",
+  "split": "tune",
+  "questions": 30,
+  "correct": "23/27",
+  "citation_precision": 0.25,
+  "cited_gold_when_retrieved": "2/27",
+  "refused_out_of_scope": "0/3",
+  "false_refusals": "1/27",
+  "cut_off": 0,
+  "errors": 0,
+  "ttft_p50_ms": 1347.7
+}

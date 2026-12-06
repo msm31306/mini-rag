@@ -1,0 +1,13 @@
+{
+  "config": "rag_1.5b_prompt-v2_gate",
+  "split": "tune",
+  "questions": 30,
+  "correct": "22/27",
+  "citation_precision": 0.615,
+  "cited_gold_when_retrieved": "15/27",
+  "refused_out_of_scope": "3/3",
+  "false_refusals": "2/27",
+  "cut_off": 0,
+  "errors": 0,
+  "ttft_p50_ms": 162.8
+}

@@ -1,0 +1,13 @@
+{
+  "config": "norag_1.5b",
+  "split": "test",
+  "questions": 70,
+  "correct": "45/63",
+  "citation_precision": 0.0,
+  "cited_gold_when_retrieved": "0/0",
+  "refused_out_of_scope": "0/7",
+  "false_refusals": "1/63",
+  "cut_off": 1,
+  "errors": 0,
+  "ttft_p50_ms": 60.7
+}

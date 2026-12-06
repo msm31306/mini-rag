@@ -1,0 +1,4 @@
+# Only for the charts and screenshots, not for running the app.
+matplotlib>=3.8
+pillow>=10
+playwright>=1.45
