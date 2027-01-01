@@ -45,6 +45,13 @@ numbered excerpts, then the question, then a one-line reminder of the rules.
 The shared part goes first so the LLM server can reuse its computation across
 requests (prefix caching).
 
+**Forgetting.** Deleting a page from a RAG app means deleting it in several
+places: the vector, the text, the keyword index and every backup of them. Here
+the vector and the text are one encrypted record in mini-vectordb, and deleting
+it destroys its key, so old backups become unreadable too. The keyword index is
+rebuilt without the page. The original docs archive and the LLM server's prefix
+cache are separate copies and need their own cleanup.
+
 **The similarity gate.** If none of the 5 sources is very similar to the
 question (cosine below 0.72), the question is probably not about Python, so the
 app says so without calling the model at all.
