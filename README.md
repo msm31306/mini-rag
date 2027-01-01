@@ -30,7 +30,7 @@ instead of 1.
 browser ──SSE── mini-rag :8200 ──HTTP── mini-vectordb :8100   (HNSW, cosine, 384-d)
                    │  ├─ embedder: bge-small-en-v1.5, in process
                    │  ├─ BM25 keyword index: own code, in process
-                   │  └─ chunk store: SQLite (text, URL, heading path)
+                   │  └─ chunk text: stored encrypted in mini-vectordb, next to its vector
                    └──HTTP/SSE── mini-vllm :8000  (Qwen2.5-1.5B-Instruct)
 ```
 

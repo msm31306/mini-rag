@@ -23,11 +23,10 @@ from rag.bm25 import tokenize
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--store", default="data/chunks.sqlite")
     ap.add_argument("--out", default="bench/results/overlap.csv")
     args = ap.parse_args()
 
-    chunks, _ = store.load(args.store)
+    chunks = store.load_sync()
     text_by_url = defaultdict(list)
     for c in chunks:
         text_by_url[c.url].append(c.text)

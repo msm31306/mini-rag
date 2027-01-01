@@ -1,4 +1,4 @@
-"""Build the index: docs archive -> chunks -> SQLite + embeddings -> mini-vectordb.
+"""Build the index: docs archive -> chunks -> embeddings -> mini-vectordb (vectors and text).
 
     python ingest.py --docs data/python-3.13.X-docs-html.zip
 
@@ -68,6 +68,8 @@ async def main():
 
     t0 = time.perf_counter()
     chunks = chunk_docs(docs, [(count_qwen, QWEN_LIMIT), (embedder.count_tokens, BGE_LIMIT)])
+    gone = store.forgotten(s.data_dir)
+    chunks = [c for c in chunks if c.id not in gone]  # forgotten once, forgotten for good
     t_chunk = time.perf_counter() - t0
     print(f"{len(chunks)} chunks in {t_chunk:.0f} s")
 
@@ -80,7 +82,8 @@ async def main():
         vdb = VectorDB(s.vectordb_url, s.collection, http)
         t0 = time.perf_counter()
         await vdb.recreate(embedder.dim)
-        await vdb.upsert([c.id for c in chunks], vectors, [{"area": c.area} for c in chunks])
+        await vdb.upsert([c.id for c in chunks], vectors, [{"area": c.area} for c in chunks],
+                         [store.to_document(c) for c in chunks])
         await vdb.snapshot()
         t_index = time.perf_counter() - t0
         n_db = await vdb.count()
@@ -89,7 +92,7 @@ async def main():
 
     meta = {"docs_version": version, "docs_sha256": sha256(docs) if docs.is_file() else "",
             "embed_model": s.embed_model, "llm_tokenizer": args.llm_tokenizer}
-    store.write(Path(s.data_dir) / "chunks.sqlite", chunks, meta)
+    store.write_meta(s.data_dir, meta)
 
     qwen_sizes = np.array([count_qwen(c.text) for c in chunks])
     bge_sizes = np.array([embedder.count_tokens(c.text) for c in chunks])

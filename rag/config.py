@@ -21,7 +21,7 @@ class Settings:
     llm_name: str = "Qwen2.5-1.5B-Instruct"  # only shown in the UI
     vectordb_url: str = "http://127.0.0.1:8100"  # mini-vectordb
     collection: str = "pydocs"
-    data_dir: str = "data"  # chunks.sqlite lives here
+    data_dir: str = "data"  # meta.json and forgotten.json
     embed_model: str = "BAAI/bge-small-en-v1.5"
     embed_device: str = "auto"
     query_prefix: bool = True  # bge's "Represent this sentence..." instruction on queries
@@ -34,6 +34,8 @@ class Settings:
     # (cosine similarity, 0 = never). run.sh sets 0.72, chosen on the tuning questions;
     # tests keep 0 so fake embeddings never trip it. See README.
     min_similarity: float = 0.0
+    # POST /api/forget needs "Authorization: Bearer <this>". Empty = the endpoint is off.
+    forget_token: str = ""
     docs_base: str = "https://docs.python.org/3.13/"
 
     @classmethod
