@@ -22,18 +22,41 @@ class VectorDB:
         if r.status_code not in (200, 204, 404):
             r.raise_for_status()
         r = await self.http.post(f"{self.base}/collections",
-                                 json={"name": self.name, "dim": dim, "metric": "cosine"})
+                                 json={"name": self.name, "dim": dim, "metric": "cosine", "erasable": True})
         r.raise_for_status()
 
-    async def upsert(self, ids: list[int], vectors: np.ndarray, metas: list[dict], batch: int = 1000) -> None:
+    async def upsert(self, ids: list[int], vectors: np.ndarray, metas: list[dict], documents: list[str],
+                     batch: int = 1000) -> None:
         for i in range(0, len(ids), batch):
-            items = [{"id": ids[j], "vector": vectors[j].tolist(), "metadata": metas[j]}
+            items = [{"id": ids[j], "vector": vectors[j].tolist(), "metadata": metas[j], "document": documents[j]}
                      for j in range(i, min(i + batch, len(ids)))]
             r = await self.http.post(f"{self.base}/collections/{self.name}/upsert", json={"items": items})
             r.raise_for_status()
 
     async def snapshot(self) -> None:
         (await self.http.post(f"{self.base}/collections/{self.name}/snapshot")).raise_for_status()
+
+    async def items(self) -> AsyncIterator[dict]:
+        """Every record (id, metadata, document), in id order."""
+        params: dict = {"limit": 1000}
+        while True:
+            r = await self.http.get(f"{self.base}/collections/{self.name}/items", params=params)
+            r.raise_for_status()
+            page = r.json()["items"]
+            for it in page:
+                yield it
+            if len(page) < params["limit"]:
+                return
+            params["after"] = page[-1]["id"]
+
+    async def delete(self, ids: list[int]) -> int:
+        """When this returns, mini-vectordb has destroyed the keys of these records."""
+        n = 0
+        for i in range(0, len(ids), 10_000):
+            r = await self.http.post(f"{self.base}/collections/{self.name}/delete", json={"ids": ids[i : i + 10_000]})
+            r.raise_for_status()
+            n += r.json()["deleted"]
+        return n
 
     async def count(self) -> int:
         r = await self.http.get(f"{self.base}/collections/{self.name}")

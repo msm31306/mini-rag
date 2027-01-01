@@ -45,14 +45,30 @@ def fuse(ranked: dict[str, list[int]], rrf_k: int) -> list[tuple[int, float, dic
 class Retriever:
     def __init__(self, chunks: list[Chunk], embedder: Embedder, vdb: VectorDB, *, candidates: int = 30,
                  top_k: int = 5, rrf_k: int = 60, ef: int = 128, query_prefix: bool = True):
-        self.chunks = chunks
-        self.by_id = {c.id: c for c in chunks}
-        self.row = {c.id: i for i, c in enumerate(chunks)}
-        self.bm25 = BM25([c.text for c in chunks])
-        self.area_mask = {a: np.array([c.area == a for c in chunks]) for a in {c.area for c in chunks}}
+        self._set_chunks(chunks, BM25([c.text for c in chunks]))
         self.embedder, self.vdb = embedder, vdb
         self.candidates, self.top_k, self.rrf_k, self.ef = candidates, top_k, rrf_k, ef
         self.query_prefix = query_prefix
+        self._forgetting = asyncio.Lock()
+
+    def _set_chunks(self, chunks: list[Chunk], bm25: BM25) -> None:
+        self.chunks = chunks
+        self.by_id = {c.id: c for c in chunks}
+        self.bm25 = bm25
+        self.area_mask = {a: np.array([c.area == a for c in chunks]) for a in {c.area for c in chunks}}
+
+    async def forget(self, ids: set[int]) -> int:
+        """Delete chunks for good: first in mini-vectordb (vector, text, metadata and
+        every old copy of them), then here. Returns how many were deleted."""
+        async with self._forgetting:
+            n = await self.vdb.delete(sorted(ids))
+            for cid in ids:
+                self.by_id.pop(cid, None)  # searches stop returning them at once
+            kept = [c for c in self.chunks if c.id not in ids]
+            # The keyword index holds their words too. Rebuild it without them.
+            bm25 = await asyncio.to_thread(BM25, [c.text for c in kept])
+            self._set_chunks(kept, bm25)
+            return n
 
     async def vector_hits(self, question: str, area: str | None, exact: bool = False,
                           prefix: bool | None = None) -> list[tuple[int, float]]:
@@ -66,7 +82,8 @@ class Retriever:
         mask = self.area_mask.get(area) if area else None
         if area and mask is None:
             return []
-        return [self.chunks[i].id for i, _ in self.bm25.search(question, self.candidates, mask)]
+        ids = [self.chunks[i].id for i, _ in self.bm25.search(question, self.candidates, mask)]
+        return [cid for cid in ids if cid in self.by_id]
 
     async def search(self, question: str, area: str | None = None, mode: str = "hybrid", *,
                      exact: bool = False, prefix: bool | None = None, k: int | None = None
@@ -85,8 +102,8 @@ class Retriever:
             ranked["bm25"] = self.bm25_ids(question, area)
         hits, seen = [], set()
         for cid, score, ranks in fuse(ranked, self.rrf_k):
-            c = self.by_id[cid]
-            if c.url in seen:  # keep only the best part of a split entry
+            c = self.by_id.get(cid)
+            if c is None or c.url in seen:  # forgotten meanwhile, or a worse part of a split entry
                 continue
             seen.add(c.url)
             hits.append(Hit(c, score, ranks.get("vector"), ranks.get("bm25"), sim.get(cid)))

@@ -8,7 +8,7 @@ For every question:
 It also reports how many of the question's words appear in its gold chunk,
 so leakage from the docs' wording into the questions is visible.
 
-    python -m eval.lint --store data/chunks.sqlite
+    python -m eval.lint
 """
 
 from __future__ import annotations
@@ -26,11 +26,10 @@ from rag.bm25 import tokenize
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--store", default="data/chunks.sqlite")
     ap.add_argument("--fix", action="store_true",
                     help="rewrite gold anchors that are aliases (a label or a second <dt>) to the chunk URL")
     args = ap.parse_args()
-    chunks, _ = store.load(args.store)
+    chunks = store.load_sync()
     canonical = store.anchor_map(chunks)
     if args.fix:
         fixed = 0

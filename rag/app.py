@@ -12,13 +12,15 @@ Run:  uvicorn rag.app:app --port 8200
 
 from __future__ import annotations
 
+import hmac
 import json
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Annotated
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -36,12 +38,12 @@ WEB = Path(__file__).resolve().parent.parent / "web"
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     s = Settings.from_env()
-    chunks, meta = store.load(Path(s.data_dir) / "chunks.sqlite")
     http = httpx.AsyncClient(timeout=httpx.Timeout(10, read=300))
     app.state.settings = s
-    app.state.meta = meta
+    app.state.meta = store.read_meta(s.data_dir)
     app.state.llm = LLM(s.llm_url, http)
-    app.state.retriever = Retriever(chunks, Embedder(s.embed_model, s.embed_device), VectorDB(s.vectordb_url, s.collection, http),
+    vdb = VectorDB(s.vectordb_url, s.collection, http)
+    app.state.retriever = Retriever(await store.load(vdb), Embedder(s.embed_model, s.embed_device), vdb,
                                     candidates=s.candidates, top_k=s.top_k, rrf_k=s.rrf_k, ef=s.ef,
                                     query_prefix=s.query_prefix)
     yield
@@ -64,6 +66,12 @@ class Search(BaseModel):
     exact: bool = False
     prefix: bool | None = None
     k: int = Field(10, ge=1, le=50)
+
+
+class Forget(BaseModel):
+    """What to forget: single chunks by id, or everything on a page or section by URL."""
+    ids: list[int] = Field(default_factory=list, max_length=10_000)
+    url: str | None = Field(None, min_length=1)  # "library/x.html" or "library/x.html#section"
 
 
 def source_json(n: int, h: Hit, base: str, text: bool = False) -> dict:
@@ -143,6 +151,29 @@ async def search(req: Search):
                                                 exact=req.exact, prefix=req.prefix, k=req.k)
     base = app.state.settings.docs_base
     return {"ms": round(ms, 2), "results": [source_json(i, h, base) for i, h in enumerate(hits, start=1)]}
+
+
+@app.post("/api/forget")
+async def forget(req: Forget, authorization: Annotated[str, Header()] = ""):
+    """Delete chunks for good: text, vector, keyword index and old copies."""
+    s: Settings = app.state.settings
+    if not s.forget_token:
+        raise HTTPException(403, "forgetting is off: set RAG_FORGET_TOKEN to turn it on")
+    if not hmac.compare_digest(authorization.encode(), f"Bearer {s.forget_token}".encode()):
+        raise HTTPException(401, "wrong or missing token")
+    r: Retriever = app.state.retriever
+    ids = set(req.ids)
+    if req.url:
+        ids |= {c.id for c in r.chunks if c.url == req.url or c.url.split("#")[0] == req.url}
+    if not ids:
+        raise HTTPException(404, "nothing matches")
+    # Written first: if we crash in between, a re-ingest still leaves them out.
+    store.add_forgotten(s.data_dir, sorted(ids))
+    try:
+        n = await r.forget(ids)
+    except httpx.HTTPError as e:
+        raise HTTPException(502, f"vector database: {e}. Nothing was confirmed deleted, try again") from e
+    return {"forgotten": n}
 
 
 @app.get("/api/info")

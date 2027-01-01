@@ -25,7 +25,6 @@ from rag.config import Settings
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--store", default="data/chunks.sqlite")
     ap.add_argument("--gold-only", action="store_true")
     ap.add_argument("--delay", type=float, default=0.2, help="seconds between page requests")
     args = ap.parse_args()
@@ -34,7 +33,7 @@ def main():
     if args.gold_only:
         urls = {g for q in load_questions() for g in q["gold"]}
     else:
-        urls = {c.url for c in store.load(args.store)[0]}
+        urls = {c.url for c in store.load_sync()}
     by_page = defaultdict(set)
     for u in urls:
         page, _, anchor = u.partition("#")
