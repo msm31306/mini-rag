@@ -60,8 +60,15 @@ backup of the index then no longer opens the chunk
 The ids are remembered in `data/forgotten.json`, so running `ingest.py` again on the same docs
 does not bring the chunks back.
 
+Tried on the full index (14,015 chunks, M3): forgetting `library/functools.html` removed its
+27 chunks in 0.66 s, and no search mode returned the page after that. In a copy of the data folder
+made before the delete, opened with the current keys, none of the 27 could be read and the other
+13,988 could.
+
 It does not reach everything:
 
+- The model can still answer about the page, from other pages and its own training. In that test it
+  answered all 3 questions about `functools` without citing the page, and one answer was wrong.
 - The docs archive you downloaded still contains the page. Delete it there too.
 - mini-vllm's prefix cache can hold parts of old prompts until it is restarted.
 - The keys are in `data/vectordb-keys`. A copy of that folder from before the
