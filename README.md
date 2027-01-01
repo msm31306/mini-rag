@@ -42,6 +42,31 @@ browser ──SSE── mini-rag :8200 ──HTTP── mini-vectordb :8100   (H
 
 The three services talk over HTTP. mini-rag is a client of the other two, not a fork of them.
 
+### Forgetting a page
+
+`POST /api/forget` deletes a page, a section or single chunks for good: text, vector, graph links and keyword index.
+
+```bash
+RAG_FORGET_TOKEN=choose-a-long-secret ./run.sh
+curl -X POST localhost:8200/api/forget -H 'Authorization: Bearer choose-a-long-secret' \
+  -H 'content-type: application/json' -d '{"url": "library/functools.html"}'
+```
+
+It is off until you set the token. The text used to live in a SQLite file, where
+a deleted row stays readable in the file. Now it is stored in mini-vectordb with
+its vector, under one key per chunk, and forgetting destroys that key. An old
+backup of the index then no longer opens the chunk
+([how that works](https://github.com/msm31306/mini-vectordb/blob/main/docs/DELETION.md)).
+The ids are remembered in `data/forgotten.json`, so running `ingest.py` again on the same docs
+does not bring the chunks back.
+
+It does not reach everything:
+
+- The docs archive you downloaded still contains the page. Delete it there too.
+- mini-vllm's prefix cache can hold parts of old prompts until it is restarted.
+- The keys are in `data/vectordb-keys`. A copy of that folder from before the
+  delete still opens the chunk, so leave it out of backups. If you lose it, run `ingest.py` again.
+
 ### Ingestion
 
 The official Python 3.13.18 HTML docs archive, split by document structure:
@@ -240,6 +265,8 @@ mkdir -p data && curl -Lo data/python-3.13-docs-html.zip \
 (cd ../mini-vectordb && MVDB_DATA=$PWD/../mini-rag/data/vectordb .venv/bin/uvicorn minivectordb.server:app --port 8100) &
 HF_HOME=.cache/hf .venv/bin/python ingest.py --docs data/python-3.13-docs-html.zip
 kill %1
+
+# upgrading from a version that had data/chunks.sqlite: run the two ingest steps above again
 
 # start all three services, then open http://127.0.0.1:8200
 ./run.sh
